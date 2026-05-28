@@ -1,0 +1,42 @@
+[
+  {
+    "latitude": -8.513,
+    "longitude": -46.772,
+    "bright_ti4": 341.2,
+    "confidence": "high",
+    "satellite": "NPP",
+    "country": "Brazil",
+    "acq_date": "2026-05-27",
+    "acq_time": 1530
+  },
+  {
+    "latitude": -3.124,
+    "longitude": -60.045,
+    "bright_ti4": 335.7,
+    "confidence": "nominal",
+    "satellite": "NPP",
+    "country": "Brazil",
+    "acq_date": "2026-05-27",
+    "acq_time": 1515
+  },
+  {
+    "latitude": -15.678,
+    "longitude": -52.345,
+    "bright_ti4": 310.4,
+    "confidence": "low",
+    "satellite": "NOAA-20",
+    "country": "Brazil",
+    "acq_date": "2026-05-27",
+    "acq_time": 1445
+  },
+  {
+    "latitude": -22.111,
+    "longitude": -48.999,
+    "bright_ti4": 280.1,
+    "confidence": "low",
+    "satellite": "NPP",
+    "country": "Brazil",
+    "acq_date": "2026-05-27",
+    "acq_time": 1400
+  }
+]
