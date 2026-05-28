@@ -2,45 +2,47 @@
 
 ```
 ┌─────────────────────────────────────────────────┐
-│                 INICIO                           │
-│   Carrega configuracao (appsettings.json)        │
-│   Configura DI container                         │
+│                    INICIO                        │
+│   Carrega appsettings.json                      │
+│   Configura DI container                        │
+│   (IServicoNasa, ArmazenamentoDados)            │
 └────────────────────┬────────────────────────────┘
                      │
                      ▼
 ┌─────────────────────────────────────────────────┐
-│         ATUALIZA DADOS DA NASA FIRMS             │
+│           ATUALIZA DADOS DA NASA                 │
 │                                                  │
-│   ┌──────────┐    ┌──────────────────────┐       │
-│   │ Sucesso? ├──→│ Salva em focos.json   │       │
-│   └────┬─────┘    │ (formato JSON)        │       │
-│        │          └──────────────────────┘       │
-│        │ Não                                      │
-│        ▼                                          │
-│   ┌──────────────────────┐                        │
-│   │ Usa focos.json       │                        │
-│   │ existente            │                        │
-│   └──────────────────────┘                        │
-└────────────────────┬────────────────────────────┘
-                     │
-                     ▼
-┌─────────────────────────────────────────────────┐
-│         ATUALIZA DADOS DA NASA FIRMS             │
+│   ServicoNasa.BuscarDadosAsync()                 │
+│        │                                         │
+│        ├── API responde? ─── Sim ──> Parse JSON  │
+│        │                             ou CSV      │
+│        │                             │           │
+│        │                             ▼           │
+│        │                     Retorna              │
+│        │                     List<FocoIncendio>   │
+│        │                                         │
+│        └── API falhou? ─── Sim ──> Chave "demo"? │
+│                                        │         │
+│                                   Sim ──> Le     │
+│                                   example-       │
+│                                   response.json  │
+│                                   (fallback)     │
+│                                        │         │
+│                                   Nao ──> Propaga│
+│                                   excecao        │
 │                                                  │
-│   ┌──────────┐    ┌──────────────────────┐       │
-│   │ Sucesso? ├───→│ Salva novos registros│       │
-│   └────┬─────┘    │ no banco SQLite       │       │
-│        │          └──────────────────────┘       │
-│        │ Não                                      │
-│        ▼                                          │
-│   ┌──────────────────────┐                        │
-│   │ Usa dados existentes │                        │
-│   └──────────────────────┘                        │
+│   ArmazenamentoDados.AdicionarNovosAsync()       │
+│        │                                         │
+│        ├── Carrega focos.json existente          │
+│        ├── Remove duplicados                     │
+│        │   (mesma lat/lon/data/satelite)         │
+│        ├── Atribui IDs sequenciais               │
+│        └── Salva tudo em focos.json              │
 └────────────────────┬────────────────────────────┘
                      │
                      ▼
 ┌─────────────────────────────────────────────────┐
-│              LOOP PRINCIPAL                      │
+│               LOOP PRINCIPAL                     │
 │                                                  │
 │   Exibe prompt "> "                              │
 │   Aguarda entrada do usuario                     │
@@ -49,13 +51,13 @@
 │   ┌──────────┐                                   │
 │   │  "0"?    ├──→ Encerra programa               │
 │   └────┬─────┘                                   │
-│        │ Não                                     │
+│        │ Nao                                     │
 │        ▼                                         │
 │   ┌──────────────┐                               │
-│   │ "listar"/    ├──→ Lista estados (nome+sigla) │
-│   │ "lista"?     │     Volta ao loop             │
-│   └──────┬───────┘                               │
-│          │ Não                                   │
+│   │ "listar"/    ├──→ EstadosBrasil.Todos        │
+│   │ "lista"?     │     Exibe nome + sigla        │
+│   └──────┬───────┘     Volta ao loop             │
+│          │ Nao                                   │
 │          ▼                                       │
 │   ┌──────────────────────┐                       │
 │   │ Busca estado por     │                       │
@@ -69,61 +71,67 @@
 │        │ Sim                                     │
 │        ▼                                         │
 │   ┌──────────────────────────────────────┐       │
-│   │ Busca focos no arquivo para o estado  │       │
-│   │ Exibe: total, intensidade, risco,    │       │
-│   │        satelites, lista de focos     │       │
+│   │ Carrega focos.json                   │       │
+│   │ Filtra por regiao do estado          │       │
+│   │ (EstadosBrasil.EstaDentro)           │       │
+│   │ Ordena por intensidade (decrescente) │       │
+│   │ Exibe:                               │       │
+│   │  - Total de focos                    │       │
+│   │  - Intensidade media e maxima        │       │
+│   │  - Contagem por nivel de risco       │       │
+│   │  - Satelites envolvidos              │       │
+│   │  - Tabela dos 50 maiores focos       │       │
 │   │ Volta ao loop                        │       │
 │   └──────────────────────────────────────┘       │
-│                                                  │
 └─────────────────────────────────────────────────┘
                      │
                      ▼
 ┌─────────────────────────────────────────────────┐
-│                 FIM                              │
+│                     FIM                          │
 │   "Programa encerrado."                          │
 └─────────────────────────────────────────────────┘
 ```
 
-## Fluxo de Atualizacao de Dados
+## Hierarquia de Classes
 
 ```
-Programa inicia
-       │
-       ▼
-Chama NasaService.FetchFireDataAsync()
-       │
-       ├──── API responde? ──── Sim ───> Parse JSON/CSV
-       │                                         │
-       │                                         ▼
-       │                                  Cria FireSpot objects
-       │                                         │
-       │                                         ▼
-       │                                  Retorna lista de FireSpot
-       │
-       └──── API falhou? ──── Sim ───> Chave "demo"?
-                                              │
-                                         Sim ──> Carrega example-response.json
-                                         Nao ──> Propaga excecao
-       │
-       ▼
-FireDataStore.AddNewAsync():
-  ├── Carrega focos.json existente
-  ├── Remove duplicados (mesma lat/lon/data/satelite)
-  ├── Atribui IDs sequenciais
-  └── Salva tudo em focos.json
-```
-
-## Hierarquia de Classes (POO)
-
-```
-Satellite (abstract)
+Satelite (abstract)
 ├── ViirsSNPP
 ├── NOAA20
 └── Modis
 
-Alert (abstract)
-└── FireAlert
-    └── CriticalAlert
+Alerta (abstract)
+└── AlertaIncendio
+    └── AlertaCritico
 
-GeoCoordinate (struct)
+CoordenadaGeografica (struct)
+
+NivelRisco (enum): Baixo | Medio | Alto
+```
+
+## Fluxo de Dados (Arquivos)
+
+```
+appsettings.json
+  └── ConfiguracaoNasa (chave da API, URL, parametros)
+         │
+         ▼
+ServicoNasa.BuscarDadosAsync()
+  │
+  ├── Sucesso na API ──> Parse JSON/CSV ──> List<FocoIncendio>
+  │
+  └── Falha + chave "demo" ──> Le example-response.json ──> List<FocoIncendio>
+         │
+         ▼
+ArmazenamentoDados.AdicionarNovosAsync()
+  │
+  ├── Le focos.json (se existir)
+  ├── Mescla dados novos (remove duplicatas)
+  └── Escreve focos.json
+         │
+         ▼
+Program.cs
+  ├── Le focos.json via CarregarTodosAsync()
+  ├── Filtra por estado via EstadosBrasil.EstaDentro()
+  └── Exibe resultados no console
 ```

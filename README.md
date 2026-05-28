@@ -13,10 +13,14 @@ O Brasil enfrenta desafios significativos no monitoramento e combate a queimadas
 3. O usuario digita o nome ou sigla de um estado e visualiza todos os focos detectados
 4. E possivel listar todos os estados disponiveis com o comando `listar`
 
+## Fluxo do programa
+
+Veja o diagrama de fluxo em [FLUXO.md](FLUXO.md).
+
 ## Tecnologias
 
 - .NET 8 (Console Application)
-- Armazenamento em arquivo JSON
+- Armazenamento em arquivo JSON (manipulacao de arquivos)
 - API NASA FIRMS (VIIRS S-NPP NRT)
 - Injeção de Dependencia (Microsoft.Extensions.DependencyInjection)
 
@@ -24,14 +28,14 @@ O Brasil enfrenta desafios significativos no monitoramento e combate a queimadas
 
 | Conceito | Onde |
 |---|---|
-| Classe Abstrata | `Satellite` (Models/Satellite.cs), `Alert` (Models/Alert.cs) |
-| Herança | `ViirsSNPP`, `NOAA20`, `Modis` herdam de `Satellite`; `FireAlert`, `CriticalAlert` herdam de `Alert` |
-| Polimorfismo | `GetOrbitInfo()` e `GetAlertMessage()` sobrescritos em cada classe derivada |
-| Interface | `INasaService` para desacoplamento do servico de API |
-| Injeção de Dependencia | `INasaService` e `FireDataStore` registrados via DI container |
-| Classe Estatica | `BrazilStates` com dados geograficos dos estados |
-| Struct | `GeoCoordinate` (struct readonly) para representar coordenadas |
-| Partial Class | `Program` dividido em `Program.cs` e `Program.Actions.cs` |
+| Classe Abstrata | `Satelite` (Models/Satelite.cs), `Alerta` (Models/Alerta.cs) |
+| Herança | `ViirsSNPP`, `NOAA20`, `Modis` herdam de `Satelite`; `AlertaCritico` herda de `AlertaIncendio` que herda de `Alerta` |
+| Polimorfismo | `GetInfoOrbita()` e `GetMensagem()` sobrescritos em cada classe derivada |
+| Interface | `IServicoNasa` para desacoplamento do servico de API |
+| Injeção de Dependencia | `IServicoNasa` registrado via `AddHttpClient` no DI container |
+| Classe Estatica | `EstadosBrasil` com dados geograficos, `FabricaSatelite`, `FabricaAlerta` |
+| Struct | `CoordenadaGeografica` (struct readonly) para representar coordenadas |
+| Manipulacao de Arquivos | `ArmazenamentoDados` le/escreve `focos.json`; `ServicoNasa` le `example-response.json` como fallback |
 | Tratamento de Exceções | Try-catch em chamadas de API e parse de dados |
 
 ## Como executar
@@ -50,23 +54,22 @@ dotnet run --project FireMonitor/FireMonitor.csproj
 
 ```
 FireMonitor/
-├── Config/            - Configuracoes (NasaSettings)
-├── Models/            - Entidades de dominio (FireSpot, Satellite, Alert, GeoCoordinate...)
-├── Services/          - Logica de negocio (NasaService, FireDataStore, BrazilStates...)
-├── Program.cs         - Entry point e configuracao DI
-├── Program.Actions.cs - Metodos de UI (partial class)
-├── appsettings.json   - Configuracao da API NASA
-└── FireMonitor.csproj
+├── Models/                 - Entidades de dominio
+│   ├── Alerta.cs           - (abstrata + AlertaIncendio + AlertaCritico)
+│   ├── CoordenadaGeografica.cs  - (struct)
+│   ├── FocoIncendio.cs     - Entidade principal
+│   ├── NivelRisco.cs       - (enum)
+│   └── Satelite.cs         - (abstrata + ViirsSNPP + NOAA20 + Modis)
+├── Services/               - Logica de negocio
+│   ├── ArmazenamentoDados.cs   - Leitura/escrita JSON
+│   ├── EstadosBrasil.cs        - Dados geograficos dos estados
+│   ├── IServicoNasa.cs         - Interface da API
+│   └── ServicoNasa.cs          - Consumo da API NASA
+├── ConfiguracaoNasa.cs         - Configuracoes da API
+├── Program.cs                  - Entry point
+├── appsettings.json            - Chave e parametros da API
+├── example-response.json       - Dados de fallback
+└── focos.json                  - Gerado em execucao
 ```
 
 ## Evidencias de execução
-
-### 1. Execução inicial com atualizacao de dados
-
-### 2. Consulta de um estado com focos detectados
-
-### 3. Comando `listar` exibindo todos os estados
-
-## Fluxo do programa
-
-Veja o diagrama de fluxo em [FLUXO.md](FLUXO.md).
