@@ -74,14 +74,18 @@ FireMonitor/
 
 ## Evidencias de execução
 
-![Startup](Assets/StartUp.png)
 *Inicializacao do programa com atualizacao de dados*
 
-![Listar estados](Assets/Listar.png)
+![Startup](Assets/StartUp.png)
+
 *Comando `listar` exibindo todos os estados*
 
-![Consulta Sao Paulo](Assets/SaoPaulo.png)
+![Listar estados](Assets/Listar.png)
+
 *Consulta de focos de incendio no estado de Sao Paulo*
 
-![Consulta Santa Catarina](Assets/SantaCatarina.png)
+![Consulta Sao Paulo](Assets/SaoPaulo.png)
+
 *Consulta de focos de incendio no estado de Santa Catarina*
+
+![Consulta Santa Catarina](Assets/SantaCatarina.png)
