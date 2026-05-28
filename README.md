@@ -8,7 +8,7 @@ Pedro Gaspar - RM 554887
 
 Pedro Henrique - RM 556278
 
-# Fire Monitor Brasil
+# Orbita Alerta Brasil
 
 Sistema de monitoramento de focos de incendio em territorio brasileiro utilizando dados da NASA FIRMS (Fire Information for Resource Management System).
 
