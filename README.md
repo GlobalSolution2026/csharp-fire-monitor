@@ -13,10 +13,12 @@ O Brasil enfrenta desafios significativos no monitoramento e combate a queimadas
 3. O usuario digita o nome ou sigla de um estado e visualiza todos os focos detectados
 4. E possivel listar todos os estados disponiveis com o comando `listar`
 
-## Fluxo do programa
+## Documentos
 
-Veja o diagrama de fluxo em [FLUXO.md](FLUXO.md).
-
+- Veja o diagrama de fluxo em [FLUXO.md](FLUXO.md).
+- [NASA FIRMS API](https://firms.modaps.eosdis.nasa.gov/api/)  
+  API da NASA utilizada para obter dados de queimadas e focos de incêndio em tempo real via satélite.
+  
 ## Tecnologias
 
 - .NET 8 (Console Application)
