@@ -1,3 +1,13 @@
+Glauco Heitor - RM 555978
+
+Victor Freire - RM 556191
+
+Enrico Ricarte - RM 558571
+
+Pedro Gaspar - RM 554887
+
+Pedro Henrique - RM 556278
+
 # Fire Monitor Brasil
 
 Sistema de monitoramento de focos de incendio em territorio brasileiro utilizando dados da NASA FIRMS (Fire Information for Resource Management System).
