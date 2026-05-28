@@ -22,7 +22,6 @@ Veja o diagrama de fluxo em [FLUXO.md](FLUXO.md).
 - .NET 8 (Console Application)
 - Armazenamento em arquivo JSON (manipulacao de arquivos)
 - API NASA FIRMS (VIIRS S-NPP NRT)
-- Injeção de Dependencia (Microsoft.Extensions.DependencyInjection)
 
 ## Conceitos de POO implementados
 
@@ -37,12 +36,6 @@ Veja o diagrama de fluxo em [FLUXO.md](FLUXO.md).
 | Struct | `CoordenadaGeografica` (struct readonly) para representar coordenadas |
 | Manipulacao de Arquivos | `ArmazenamentoDados` le/escreve `focos.json`; `ServicoNasa` le `example-response.json` como fallback |
 | Tratamento de Exceções | Try-catch em chamadas de API e parse de dados |
-
-## Como executar
-
-```bash
-dotnet run --project FireMonitor/FireMonitor.csproj
-```
 
 ### Comandos
 
